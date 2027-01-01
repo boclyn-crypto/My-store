@@ -44,8 +44,10 @@ const HOME={rice:["Cameroon Ndop short grain, Thai long grain and Indian basmati
 const PAY=["MTN Mobile Money","Orange Money","Virtual card","Bitcoin","USDT"]; // remove any you do not accept
 document.addEventListener("click",e=>{if(e.target.id!="send")return;
  const m=$('input[name="pay"]:checked');if(!m){$("#err").textContent="Choose a payment method first.";return}
- const l=Object.entries(cart).map(([id,n])=>`${n} × ${P.find(x=>x.id==id.split("|")[0]).name}, ${id.split("|")[1]}`);
+ const b=bill(),l=b.rows.map(r=>r.text);l.push("Delivery: "+b.delivery,"Total: "+b.sum);
  location.href=`https://wa.me/${PHONE}?text=${encodeURIComponent("Hello, I want to order:\n"+l.join("\n")+"\nPayment method: "+m.value)}`});
+function bill(){let total=0,ask=false;const rows=Object.entries(cart).map(([k,n])=>{const [id,z]=k.split("|"),p=P.find(x=>x.id==id),v=p.prices[z];if(v==null)ask=true;else total+=v*n;return{k,text:`${n} × ${p.name}, ${z}: ${money(v==null?null:v*n)}`}});const fee=total<50000?2500:0,x=ask?" + items to be priced":"";return{rows,goods:total.toLocaleString()+" FCFA"+x,delivery:fee?"2,500 FCFA":"we will confirm",sum:(total+fee).toLocaleString()+" FCFA"+x+(fee?"":" + delivery")}}
+document.addEventListener("click",e=>{const k=e.target.dataset.rm;if(k){delete cart[k];route()}});
 function route(){
  const h=location.hash.slice(1)||"home",app=$("#app");
  $("#nav").innerHTML=[...Object.entries(CATS).map(([k,v])=>[k,v[0]]),["order",`Order (${Object.values(cart).reduce((a,b)=>a+b,0)})`]].map(([k,n])=>`<a href="#${k}" class="${h==k?"on":""}">${n}</a>`).join("");
@@ -54,7 +56,7 @@ function route(){
  else if(p)app.innerHTML=`<p><a class="btn" href="#${p.cat}">Back to ${CATS[p.cat][0]}</a></p>`+grid([p]);
  else if(h=="order"){
   const l=Object.entries(cart).map(([id,n])=>`${n} × ${P.find(x=>x.id==id.split("|")[0]).name}, ${id.split("|")[1]}`);
-  app.innerHTML=`<h1>Your order</h1>`+(l.length?`<p>${l.join("<br>")}</p><fieldset><legend>How will you pay?</legend>${PAY.map(m=>`<label style="display:block;padding:10px 0"><input type="radio" name="pay" value="${m}" style="width:auto"> ${m}</label>`).join("")}</fieldset><p>We will contact you with the payment details. Do not send money before then.</p><button id="send">Send order on WhatsApp</button><p id="err" role="alert"></p>`:"<p>Nothing added yet. Pick a category above.</p>");
+  app.innerHTML=`<h1>Your order</h1>`+(l.length?`${bill().rows.map(r=>`<p>${r.text}<br><button data-rm="${r.k}">Remove</button></p>`).join("")}<p>Items: ${bill().goods}<br>Delivery: ${bill().delivery}</p><h2>Total: ${bill().sum}</h2><fieldset><legend>How will you pay?</legend>${PAY.map(m=>`<label style="display:block;padding:10px 0"><input type="radio" name="pay" value="${m}" style="width:auto"> ${m}</label>`).join("")}</fieldset><p>We will contact you with the payment details. Do not send money before then.</p><button id="send">Send order on WhatsApp</button><p id="err" role="alert"></p>`:"<p>Nothing added yet. Pick a category above.</p>");
  }else{
   app.innerHTML=`<h1>Rice, wheat, cooking oil, fish and meat</h1><p>King Lem Farm Store is a Cameroon store for everyday kitchen staples: rice, wheat products, cooking oils, fresh fish, meat and chicken. Tap a product to see its photo, sizes and prices.</p><p><b>We deliver nationwide.</b><br>Our store: Bokwaongo, Buea, South West Region, Cameroon.</p>`+Object.entries(CATS).map(([k,v])=>`<h2><a href="#${k}" style="color:inherit">${v[0]}</a></h2><p>${v[1]}</p><ul>${P.filter(x=>x.cat==k).map(x=>`<li><a href="#p-${x.id}" style="color:inherit;display:block;padding:8px 0">${x.name}</a></li>`).join("")}</ul>`).join("");
  }
