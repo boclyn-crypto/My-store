@@ -27,7 +27,7 @@ form{display:flex;gap:8px;padding:8px}
 <path d="M32 55V32" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
 <g fill="#fff"><ellipse cx="32" cy="34" rx="3" ry="5"/><ellipse id="a" cx="26" cy="40" rx="3" ry="6" transform="rotate(-40 26 40)"/><ellipse cx="38" cy="40" rx="3" ry="6" transform="rotate(40 38 40)"/><ellipse cx="26" cy="48" rx="3" ry="6" transform="rotate(-40 26 48)"/><ellipse cx="38" cy="48" rx="3" ry="6" transform="rotate(40 38 48)"/></g></svg><span>King Lem<small>Farm Store</small></span></a><nav id="nav"></nav></header><main id="app"></main><footer style="text-align:center;padding:16px">King Lem Farm Store, Bokwaongo, Buea, South West Region<br>Nationwide delivery</footer>
 <div id="tip">Need help? Chat with us</div><button id="fab" aria-label="Chat with us"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M4 3h16a2 2 0 012 2v11a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg></button>
-<div id="chat" hidden><button id="close">Close chat</button><div id="log" aria-live="polite"><p>Hello! Ask about our rice, wheat or oils.</p></div>
+<div id="chat" hidden><button id="close">Close chat</button><div id="log" aria-live="polite"><p>Hello! Ask about our rice, wheat, oils, fish or meat.</p></div>
 <form id="f"><input id="q" placeholder="Type your question" required><button>Send</button></form></div>
 <script src="products.js"></script>
 <script>
@@ -56,7 +56,7 @@ function route(){
   const l=Object.entries(cart).map(([id,n])=>`${n} × ${P.find(x=>x.id==id.split("|")[0]).name}, ${id.split("|")[1]}`);
   app.innerHTML=`<h1>Your order</h1>`+(l.length?`<p>${l.join("<br>")}</p><fieldset><legend>How will you pay?</legend>${PAY.map(m=>`<label style="display:block;padding:10px 0"><input type="radio" name="pay" value="${m}" style="width:auto"> ${m}</label>`).join("")}</fieldset><p>We will contact you with the payment details. Do not send money before then.</p><button id="send">Send order on WhatsApp</button><p id="err" role="alert"></p>`:"<p>Nothing added yet. Pick a category above.</p>");
  }else{
-  app.innerHTML=`<h1>Rice, wheat and cooking oil for your kitchen</h1><p>King Lem Farm Store is a Cameroon store for everyday kitchen staples: rice, wheat products and cooking oils. Tap a product to see its photo, sizes and prices.</p><p><b>We deliver nationwide.</b><br>Our store: Bokwaongo, Buea, South West Region, Cameroon.</p>`+Object.entries(CATS).map(([k,v])=>`<h2><a href="#${k}" style="color:inherit">${v[0]}</a></h2><p>${v[1]}</p><ul>${P.filter(x=>x.cat==k).map(x=>`<li><a href="#p-${x.id}" style="color:inherit;display:block;padding:8px 0">${x.name}</a></li>`).join("")}</ul>`).join("");
+  app.innerHTML=`<h1>Rice, wheat, cooking oil, fish and meat</h1><p>King Lem Farm Store is a Cameroon store for everyday kitchen staples: rice, wheat products, cooking oils, fresh fish, meat and chicken. Tap a product to see its photo, sizes and prices.</p><p><b>We deliver nationwide.</b><br>Our store: Bokwaongo, Buea, South West Region, Cameroon.</p>`+Object.entries(CATS).map(([k,v])=>`<h2><a href="#${k}" style="color:inherit">${v[0]}</a></h2><p>${v[1]}</p><ul>${P.filter(x=>x.cat==k).map(x=>`<li><a href="#p-${x.id}" style="color:inherit;display:block;padding:8px 0">${x.name}</a></li>`).join("")}</ul>`).join("");
  }
 }
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});route();
