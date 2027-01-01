@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>King Lem Farm Store</title>
+<style>
+:root{--g:#14532d;--r:#b8321c;--y:#f2b705;--bg:#fff;--t:#17231a;--s:#eef4ea}
+@media(prefers-color-scheme:dark){:root{--bg:#101a13;--t:#eef4ea;--s:#1c2b20}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:90px}
+header{position:sticky;top:0;background:var(--g);color:#fff;padding:12px 16px}header a{color:#fff;text-decoration:none;font-weight:800;font-size:20px}
+nav{display:flex;gap:8px;margin-top:8px;overflow-x:auto}nav a{font-size:15px;font-weight:600;border:1px solid #fff6;border-radius:20px;padding:6px 14px;white-space:nowrap}nav a.on{background:var(--y);color:#17231a}
+main{max-width:900px;margin:auto;padding:16px}h1{line-height:1.15}
+input{width:100%;padding:12px;font-size:16px;border:2px solid var(--g);border-radius:8px;background:var(--bg);color:var(--t)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:16px}
+.item{background:var(--s);border-radius:12px;padding:14px;border-top:6px solid var(--y)}.oils{border-color:var(--r)}.wheat{border-color:#a8742a}.item a{color:inherit}
+.item img{width:100%;height:180px;object-fit:cover;border-radius:8px}.item small a{opacity:.7}
+button,.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+#fab{position:fixed;right:16px;bottom:16px;background:var(--r);border-radius:30px}
+#chat{position:fixed;inset:auto 0 0 auto;width:min(100%,380px);height:75dvh;background:var(--bg);border:2px solid var(--g);border-radius:16px 16px 0 0;display:flex;flex-direction:column}#chat[hidden]{display:none}
+#log{flex:1;overflow:auto;padding:12px}#log p{background:var(--s);padding:8px 12px;border-radius:10px;white-space:pre-wrap}#log p.me{background:var(--g);color:#fff;margin-left:40px}
+form{display:flex;gap:8px;padding:8px}
+.logo{display:flex;align-items:center;gap:10px;font:bold 24px/1.1 Georgia,serif!important}.logo small{display:block;font-size:14px;color:#f2b705}
+#fab{width:72px;height:72px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 6px 18px #0006;animation:pop .6s 1s both}
+#tip{position:fixed;right:96px;bottom:30px;background:#fff;color:#17231a;border:2px solid #14532d;border-radius:20px;padding:8px 14px;font-weight:600;animation:pop .5s 2s both}#tip[hidden]{display:none}#chat{z-index:2}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#fab,#tip{animation:none}}
+</style></head><body>
+<header><a class="logo" href="#home"><svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#f2b705"/><circle cx="32" cy="32" r="27" fill="#14532d"/>
+<path d="M17 27l-2-15 9 7 8-11 8 11 9-7-2 15z" fill="#f2b705"/>
+<path d="M32 55V32" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<g fill="#fff"><ellipse cx="32" cy="34" rx="3" ry="5"/><ellipse id="a" cx="26" cy="40" rx="3" ry="6" transform="rotate(-40 26 40)"/><ellipse cx="38" cy="40" rx="3" ry="6" transform="rotate(40 38 40)"/><ellipse cx="26" cy="48" rx="3" ry="6" transform="rotate(-40 26 48)"/><ellipse cx="38" cy="48" rx="3" ry="6" transform="rotate(40 38 48)"/></g></svg><span>King Lem<small>Farm Store</small></span></a><nav id="nav"></nav></header><main id="app"></main><footer style="text-align:center;padding:16px">King Lem Farm Store, Bokwaongo, Buea, South West Region<br>Nationwide delivery</footer>
+<div id="tip">Need help? Chat with us</div><button id="fab" aria-label="Chat with us"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M4 3h16a2 2 0 012 2v11a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg></button>
+<div id="chat" hidden><button id="close">Close chat</button><div id="log" aria-live="polite"><p>Hello! Ask about our rice, wheat or oils.</p></div>
+<form id="f"><input id="q" placeholder="Type your question" required><button>Send</button></form></div>
+<script src="products.js"></script>
+<script>
+const PHONE="237600000000"; // your WhatsApp number
+const $=s=>document.querySelector(s),cart={};
+const money=v=>v==null?"Ask for price":v.toLocaleString()+" FCFA";
+const pic=p=>p.photo.includes("/")?p.photo:"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(p.photo);
+const src=p=>p.photo.includes("/")?p.photo:"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(p.photo);
+const blank=p=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="#14532d"/><text x="200" y="108" fill="#f2b705" font-size="26" text-anchor="middle">${p.name}</text></svg>`);
+const card=p=>`<article class="item ${p.cat}"><img src="${pic(p)}?width=600" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${blank(p)}'"><h3><a href="#p-${p.id}">${p.name}</a></h3><p>${p.info}</p><p>${p.brand}<br><select aria-label="Size" style="width:100%;padding:10px;font-size:16px">${Object.entries(p.prices).map(([z,v])=>`<option value="${z}">${z}: ${money(v)}</option>`).join("")}</select></p><button data-add="${p.id}">Add to order</button><br><small><a href="${src(p)}" target="_blank">Photo credit and licence</a></small></article>`;
+const grid=l=>`<div class="grid">${l.map(card).join("")||"<p>No match. Try another word or ask us in the chat.</p>"}</div>`;
+const find=t=>P.filter(p=>(p.name+p.info+p.brand+CATS[p.cat][0]).toLowerCase().includes(t.toLowerCase()));
+const HOME={rice:["Cameroon Ndop short grain, Thai long grain and Indian basmati, for everyday meals and special occasions.","See rice"],wheat:["Whole wheat grain, wheat flour and semolina, for porridge, baking and swallow.","See wheat"],oils:["Red palm, groundnut, soybean and sunflower oils, for soups, stews, frying and salads.","See cooking oils"]};
+const PAY=["MTN Mobile Money","Orange Money","Virtual card","Bitcoin","USDT"]; // remove any you do not accept
+document.addEventListener("click",e=>{if(e.target.id!="send")return;
+ const m=$('input[name="pay"]:checked');if(!m){$("#err").textContent="Choose a payment method first.";return}
+ const l=Object.entries(cart).map(([id,n])=>`${n} × ${P.find(x=>x.id==id.split("|")[0]).name}, ${id.split("|")[1]}`);
+ location.href=`https://wa.me/${PHONE}?text=${encodeURIComponent("Hello, I want to order:\n"+l.join("\n")+"\nPayment method: "+m.value)}`});
+function route(){
+ const h=location.hash.slice(1)||"home",app=$("#app");
+ $("#nav").innerHTML=[...Object.entries(CATS).map(([k,v])=>[k,v[0]]),["order",`Order (${Object.values(cart).reduce((a,b)=>a+b,0)})`]].map(([k,n])=>`<a href="#${k}" class="${h==k?"on":""}">${n}</a>`).join("");
+ const p=P.find(x=>"p-"+x.id==h);
+ if(CATS[h])app.innerHTML=`<h1>${CATS[h][0]}</h1><p>${CATS[h][1]}</p>`+grid(P.filter(x=>x.cat==h));
+ else if(p)app.innerHTML=`<p><a class="btn" href="#${p.cat}">Back to ${CATS[p.cat][0]}</a></p>`+grid([p]);
+ else if(h=="order"){
+  const l=Object.entries(cart).map(([id,n])=>`${n} × ${P.find(x=>x.id==id.split("|")[0]).name}, ${id.split("|")[1]}`);
+  app.innerHTML=`<h1>Your order</h1>`+(l.length?`<p>${l.join("<br>")}</p><fieldset><legend>How will you pay?</legend>${PAY.map(m=>`<label style="display:block;padding:10px 0"><input type="radio" name="pay" value="${m}" style="width:auto"> ${m}</label>`).join("")}</fieldset><p>We will contact you with the payment details. Do not send money before then.</p><button id="send">Send order on WhatsApp</button><p id="err" role="alert"></p>`:"<p>Nothing added yet. Pick a category above.</p>");
+ }else{
+  app.innerHTML=`<h1>Rice, wheat and cooking oil for your kitchen</h1><p>King Lem Farm Store is a Cameroon store for everyday kitchen staples: rice, wheat products and cooking oils. Tap a product to see its photo, sizes and prices.</p><p><b>We deliver nationwide.</b><br>Our store: Bokwaongo, Buea, South West Region, Cameroon.</p>`+Object.entries(CATS).map(([k,v])=>`<h2><a href="#${k}" style="color:inherit">${v[0]}</a></h2><p>${v[1]}</p><ul>${P.filter(x=>x.cat==k).map(x=>`<li><a href="#p-${x.id}" style="color:inherit;display:block;padding:8px 0">${x.name}</a></li>`).join("")}</ul>`).join("");
+ }
+}
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});route();
+document.addEventListener("click",e=>{const id=e.target.dataset.add;if(id){const k=id+"|"+e.target.closest("article").querySelector("select").value;cart[k]=(cart[k]||0)+1;e.target.textContent="Added. Add again";const n=$('#nav a[href="#order"]');n.textContent=`Order (${Object.values(cart).reduce((a,b)=>a+b,0)})`}});
+$("#fab").onclick=$("#tip").onclick=()=>{$("#chat").hidden=false;$("#tip").hidden=true};$("#close").onclick=()=>$("#chat").hidden=true;
+const history=[],hist=history;
+function say(t,c){const e=document.createElement("p");e.textContent=t;e.className=c||"";$("#log").append(e);e.scrollIntoView();return e}
+$("#f").onsubmit=async e=>{e.preventDefault();const t=$("#q").value;$("#q").value="";say(t,"me");const w=say("Typing…");hist.push({role:"user",text:t});
+ try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist.slice(-7)})});if(!r.ok)throw 0;
+  const {reply}=await r.json();w.textContent=reply;hist.push({role:"model",text:reply});
+ }catch{const m=t.toLowerCase().split(/\W+/).filter(x=>x.length>2).flatMap(find);w.textContent=m.length?"We have: "+[...new Set(m.map(p=>p.name))].join(", "):"The assistant is offline. Try a product name."}};
+</script></body></html>
